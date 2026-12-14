@@ -1,0 +1,22 @@
+ruling 3.0 browser check - 8 pages x 2 viewports
+base https://ai.reaktor.fun
+
+PROBLEMS: none
+
+NOTES (16):
+  live [desktop]: first content at 0.13 s
+  token [desktop]: first content at 0.13 s
+  scams [desktop]: first content at 0.13 s
+  wallets [desktop]: first content at 0.13 s
+  paper [desktop]: first content at 0.13 s
+  accuracy [desktop]: first content at 0.13 s
+  launchpads [desktop]: first content at 0.13 s
+  howitworks [desktop]: first content at 0.13 s
+  live [mobile]: first content at 0.06 s
+  token [mobile]: first content at 0.06 s
+  scams [mobile]: first content at 0.06 s
+  wallets [mobile]: first content at 0.06 s
+  paper [mobile]: first content at 0.06 s
+  accuracy [mobile]: first content at 0.06 s
+  launchpads [mobile]: first content at 0.06 s
+  howitworks [mobile]: first content at 0.06 s

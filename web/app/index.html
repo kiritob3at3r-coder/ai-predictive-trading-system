@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APTS — AI Predictive Trading System</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 16c4-7 12-9 18-4l7-4v16l-7-4c-6 5-14 3-18-4z' fill='none' stroke='%2308806F' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='10' cy='15' r='1.4' fill='%2308806F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+:root{
+  --bg:#E9F0EF;--bg2:#FFFFFF;--bg3:#F3F7F6;--line:rgba(13,42,51,.10);--line2:rgba(13,42,51,.18);
+  --ink:#0D2A33;--ink2:#46656B;--ink3:#6B8589;
+  --up:#08806F;--up2:rgba(8,128,111,.10);--down:#C8412B;--down2:rgba(200,65,43,.09);--model:#9A6B00;--model2:rgba(154,107,0,.10);--wait:#5B777B;
+  --scout:#1D7FC9;--crew:#7A4FD6;--wal:#C2457A;--flow:#B8650F;
+  --shadow:0 1px 2px rgba(13,42,51,.06),0 14px 36px -14px rgba(13,42,51,.22);
+  --shadow-hero:0 2px 4px rgba(13,42,51,.06),0 30px 70px -28px rgba(13,42,51,.35),0 0 0 1px rgba(13,42,51,.06);
+  --glow:none;--tipbg:#0D2A33;--scrim:rgba(233,240,239,.8);color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#061319;--bg2:#0A1C24;--bg3:#0F2530;--line:rgba(126,210,205,.12);--line2:rgba(126,210,205,.22);
+  --ink:#DCEFEC;--ink2:#93B4B1;--ink3:#6C8E8C;
+  --up:#3EE6C8;--up2:rgba(62,230,200,.16);--down:#FF6B57;--down2:rgba(255,107,87,.16);--model:#F4C152;--model2:rgba(244,193,82,.14);--wait:#8FB0AE;
+  --scout:#6EC1FF;--crew:#B98CFF;--wal:#FF9EC4;--flow:#FFB266;
+  --shadow:0 1px 0 rgba(255,255,255,.035) inset,0 24px 48px -24px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.35);
+  --shadow-hero:0 1px 0 rgba(255,255,255,.05) inset,0 40px 80px -30px rgba(0,0,0,.85),0 0 0 1px rgba(62,230,200,.08),0 0 60px -10px rgba(62,230,200,.10);
+  --glow:0 0 18px rgba(62,230,200,.45);--tipbg:#0F2530;--scrim:rgba(6,19,25,.72);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#061319;--bg2:#0A1C24;--bg3:#0F2530;--line:rgba(126,210,205,.12);--line2:rgba(126,210,205,.22);
+  --ink:#DCEFEC;--ink2:#93B4B1;--ink3:#6C8E8C;
+  --up:#3EE6C8;--up2:rgba(62,230,200,.16);--down:#FF6B57;--down2:rgba(255,107,87,.16);--model:#F4C152;--model2:rgba(244,193,82,.14);--wait:#8FB0AE;
+  --scout:#6EC1FF;--crew:#B98CFF;--wal:#FF9EC4;--flow:#FFB266;
+  --shadow:0 1px 0 rgba(255,255,255,.035) inset,0 24px 48px -24px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.35);
+  --shadow-hero:0 1px 0 rgba(255,255,255,.05) inset,0 40px 80px -30px rgba(0,0,0,.85),0 0 0 1px rgba(62,230,200,.08),0 0 60px -10px rgba(62,230,200,.10);
+  --glow:0 0 18px rgba(62,230,200,.45);--tipbg:#0F2530;--scrim:rgba(6,19,25,.72);color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Instrument Sans',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;transition:background .4s ease,color .4s ease}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(1200px 500px at 70% -10%,var(--up2),transparent 60%),
+  radial-gradient(900px 500px at -10% 110%,var(--model2),transparent 60%);opacity:.55}
+.disp{font-family:'Bricolage Grotesque','Instrument Sans',sans-serif;letter-spacing:-.015em}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--model);outline-offset:2px;border-radius:6px}
+.app{position:relative;z-index:1;max-width:1760px;margin:0 auto;padding:0 24px 40px}
+/* top bar */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:22px;height:64px;padding:0 4px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand b{font:800 20px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.nav{display:flex;gap:4px}
+.nav a{padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--ink2);font-weight:600;font-size:14px;transition:background .2s,color .2s}
+.nav a:hover{color:var(--ink);background:var(--line)}
+.nav a[aria-current="page"]{color:var(--ink);background:var(--bg2);box-shadow:var(--shadow)}
+.grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:999px;background:var(--bg2);box-shadow:var(--shadow);font-size:13px;color:var(--ink2);white-space:nowrap}
+.pill strong{color:var(--ink);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 var(--up);animation:beat 2s ease-out infinite}
+@keyframes beat{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 60%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.theme{width:36px;height:36px;border-radius:50%;border:0;background:var(--bg2);box-shadow:var(--shadow);display:grid;place-items:center}
+/* panels */
+.panel{position:relative;background:var(--bg2);border-radius:16px;box-shadow:var(--shadow);padding:18px 20px}
+.panel h2{margin:0 0 4px;font:700 17px/1.2 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em}
+.sub{color:var(--ink2);font-size:13px;margin:0}
+.muted{color:var(--ink2)}.faint{color:var(--ink3)}
+.up{color:var(--up)}.down{color:var(--down)}.model{color:var(--model)}
+[data-tip]{cursor:help;text-decoration:underline dotted color-mix(in srgb,var(--ink3) 60%,transparent);text-underline-offset:3px;text-decoration-thickness:1px}
+[data-tip].nodeco{text-decoration:none}
+.tip{position:fixed;z-index:100;max-width:300px;padding:12px 14px;border-radius:12px;background:var(--tipbg);color:#DCEFEC;font-size:12.5px;line-height:1.5;box-shadow:0 20px 50px -10px rgba(0,0,0,.55),0 0 0 1px rgba(126,210,205,.18);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
+.tip.on{opacity:1;transform:none}
+.tip b{display:block;font-weight:700;margin-bottom:4px;color:#fff}
+.tip .src{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(126,210,205,.18);color:#F4C152;font-size:11.5px}
+/* funnel strip */
+.funnel{display:flex;align-items:center;gap:6px;margin:18px 0 14px;flex-wrap:wrap}
+.fstep{display:flex;align-items:baseline;gap:8px;padding:8px 14px;border-radius:999px;background:var(--bg2);box-shadow:var(--shadow)}
+.fstep .n{font:700 18px/1 'Bricolage Grotesque',sans-serif}
+.fstep .l{color:var(--ink2);font-size:13px}
+.farrow{color:var(--ink3)}
+.fnote{margin-left:auto;color:var(--ink2);font-size:13px}
+/* hero */
+.hero{position:relative;border-radius:22px;background:var(--bg2);box-shadow:var(--shadow-hero);overflow:hidden;height:500px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .ov{position:absolute;z-index:2}
+.tokhead{left:24px;top:20px}
+.tokhead .sym{font:800 30px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.tokhead .meta{margin-top:6px;color:var(--ink2);font-size:13px}
+.chance{right:24px;top:20px;text-align:right}
+.chance .big{font:800 64px/.9 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em;transition:color .4s}
+.chance .big small{font-size:28px;font-weight:700}
+.chance .cap{color:var(--ink2);font-size:13px;margin-top:6px;max-width:250px;margin-left:auto}
+.split{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;margin:10px 0 6px auto;width:250px}
+.split i{display:block;transition:flex-grow .6s ease}
+.legend{left:24px;bottom:18px;display:flex;gap:16px;color:var(--ink2);font-size:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:3px;border-radius:2px;display:inline-block}
+.stamp{right:24px;bottom:18px;color:var(--ink2);font-size:12px;text-align:right}
+.tabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.tab{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px 0 12px;border-radius:12px;border:0;background:var(--bg2);box-shadow:var(--shadow);font-weight:600;transition:transform .2s,box-shadow .2s}
+.tab:hover{transform:translateY(-1px)}
+.tab[aria-pressed="true"]{box-shadow:var(--shadow),0 0 0 2px var(--model)}
+.tab .ring{width:22px;height:22px}
+.tab .pc{font-weight:700}
+.tab .st{font-size:12px;color:var(--ink2);font-weight:500}
+/* grid below hero */
+.grid3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.95fr);gap:18px;margin-top:18px}
+.stack{display:flex;flex-direction:column;gap:18px}
+/* waterfall */
+.wf{display:flex;flex-direction:column;gap:2px;margin-top:14px}
+.wrow{display:grid;grid-template-columns:118px minmax(0,1fr) 56px;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.wrow:first-child{border-top:0}
+.who{display:flex;align-items:center;gap:8px;font-weight:600}
+.who i{width:10px;height:10px;border-radius:3px;display:inline-block;transform:rotate(45deg)}
+.wbar{position:relative;height:26px}
+.wbar .track{position:absolute;inset:11px 0;height:4px;border-radius:2px;background:var(--line)}
+.wbar .seg{position:absolute;top:7px;height:12px;border-radius:4px;transition:left .5s ease,width .5s ease,background .3s}
+.wbar .tick{position:absolute;top:2px;width:2px;height:22px;background:var(--model);border-radius:1px}
+.wtxt{font-size:12.5px;color:var(--ink2);grid-column:2/4;margin-top:-6px;min-height:18px}
+.wval{text-align:right;font-weight:700}
+.wtotal{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:12px;border-top:1px solid var(--line2)}
+.gate{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chk{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:12.5px;background:var(--bg3);color:var(--ink2)}
+.chk.ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--up)}
+.chk.no::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--down)}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:600;display:flex;align-items:center;gap:10px}
+/* lanes */
+.lane{padding:12px 0;border-top:1px solid var(--line)}
+.lane:first-of-type{border-top:0}
+.lanehead{display:flex;justify-content:space-between;align-items:baseline}
+.lanehead b{font-weight:700}
+.track2{position:relative;height:26px;margin:8px 10px 2px}
+.track2 .rail{position:absolute;left:0;right:0;top:12px;height:2px;background:var(--line2)}
+.track2 .g{position:absolute;top:3px;width:4px;height:20px;border-radius:2px}
+.track2 .ball{position:absolute;top:5px;width:16px;height:16px;border-radius:50%;background:var(--ink);box-shadow:var(--glow);transition:left .45s cubic-bezier(.3,.7,.3,1)}
+.track2 .mid{position:absolute;top:7px;left:50%;width:1px;height:12px;background:var(--ink3)}
+.lanefoot{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3)}
+/* lists */
+.feed{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+.feed li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.feed li:first-child{border-top:0}
+.feed .t{color:var(--ink3);font-size:12px;padding-top:1px}
+.feed .ag{font-weight:700}
+.feed li.new{animation:rise .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.bank .v{font:800 44px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em;margin-top:8px}
+.bank .row{display:flex;justify-content:space-between;color:var(--ink2);font-size:13px;margin-top:8px}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;background:var(--model);border-radius:3px;transition:width .6s}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--ink2);padding:8px 8px 8px 0;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td.r,th.r{text-align:right}
+/* Ruling 3.0 section 1.5: one sentence on every page, above everything, in the flow of the
+ * document so it can never cover content on a 380 px screen. */
+.rbanner{max-width:1180px;margin:0 auto;padding:7px 14px;font:600 12px/1.4 'Instrument Sans',sans-serif;
+  color:var(--ink2);border-bottom:1px solid var(--line);letter-spacing:.01em}
+/* Ruling 3.0 section 1.4: owner-only controls are in the DOM but invisible and unreachable
+ * until ui/owner.js stamps data-owner="1" on the root. A test user never sees them, and the
+ * shells that are deliberately built only once (so typed notes survive) need no rebuild. */
+.owner-only{display:none !important}
+html[data-owner="1"] .owner-only{display:inline-block !important}
+/* Ruling 3.0 section 1.6: the token identity block. It wraps rather than scrolls, so a narrow
+ * screen gets two lines instead of a sideways table (section 7.2). */
+.tkid-box{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.tkid-box .tkid-name{font-weight:700}
+.tkid-box .tksy{font-weight:600;color:var(--ink2);font-size:12.5px;text-transform:uppercase;letter-spacing:.02em}
+.tkid-box .mono{font-size:12px}
+.copybtn{background:none;border:1px solid var(--line);color:var(--ink3);border-radius:5px;
+  padding:1px 6px;font:600 10.5px/1.5 'Instrument Sans',sans-serif;cursor:pointer;letter-spacing:.03em}
+.copybtn:hover{color:var(--ink);border-color:var(--ink3)}
+/* Ruling 3.0 section 7.2: wide content scrolls in its own box, never the document. */
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.tblwrap table{min-width:min-content}
+/* Ruling 3.0 section 2: the historical-odds block. The bars and the line carry CSS transitions so
+ * a new reading animates to its value rather than jumping, which is the "animated" of 2.2 without
+ * inventing any point between the ages we actually measured. */
+.oddsblock{max-width:100%;overflow-wrap:anywhere}
+.oddsblock .odhead{margin:0 0 4px;font:700 15px/1.3 'Bricolage Grotesque',sans-serif}
+.oddsblock .odwhat{margin:0 0 10px;color:var(--ink2);font-size:12.5px;line-height:1.5}
+.oddsblock .odage{margin:0 0 10px;font-weight:600;font-size:13px}
+.oddsblock .odnot{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg2);color:var(--ink2);font-size:12.5px;line-height:1.5}
+.odbars{display:flex;flex-direction:column;gap:7px}
+.odrow{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) 44px;align-items:center;gap:8px;min-width:0}
+.odrow>*{min-width:0}
+.odlbl{font-size:12.5px;color:var(--ink2)}
+.odbar{display:block;height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.odbar i{display:block;height:100%;border-radius:5px;transition:width .6s ease}
+.odval{font:700 12.5px/1 'Instrument Sans',sans-serif;text-align:right}
+.odcompact{margin:0;font-size:12.5px}
+.odlinewrap{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.odlinewrap h4{margin:0 0 8px;font:700 12.5px/1.3 'Bricolage Grotesque',sans-serif}
+.odline{width:100%;height:46px;display:block}
+.odline polyline{transition:all .6s ease}
+.odlineax{display:flex;justify-content:space-between;margin-top:4px;color:var(--ink3);font-size:10.5px}
+/* Ruling 3.0 section 2.4: the safety checklist. Each state has its own colour, and the three
+ * "we do not know" states are visibly NOT the same as a failure. */
+.sfblock{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.sflist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sflist li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start;font-size:12.5px}
+.sfmark{font-weight:800;text-align:center;line-height:1.4}
+.sfname{font-weight:600}
+.sfval,.sfnote{grid-column:2;color:var(--ink2);font-size:11.5px;line-height:1.45}
+.sfnote{color:var(--ink3)}
+.sf-ok .sfmark{color:var(--up)}
+.sf-no .sfmark{color:var(--down)}
+.sf-unk .sfmark{color:var(--ink3)}
+.sf-warn .sfmark{color:#ffb44d}
+/* Ruling 3.0 section 7.2 — A GRID TRACK MUST NOT GROW TO ITS CONTENT.
+ * `grid-template-columns:1fr` gives each item `min-width:auto`, so a panel containing a wide table
+ * makes its own track wider than the row - and the PAGE scrolls sideways, which is what the owner
+ * would see on a phone. The trades table grew by 4 px when it gained the buyer-type column and did
+ * exactly that. With `min-width:0` the track holds its size and the table scrolls in its own box. */
+.grid2>*,.grid2e>*,.grid3>*{min-width:0}
+.panel{min-width:0}
+/* Ruling 3.0 section 7.1: the feedback button and its panel. Fixed to the corner, and on a narrow
+ * screen it becomes a full-width sheet rather than a panel hanging off the edge. */
+.fbbtn{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--bg2);color:var(--ink);
+  border:1px solid var(--line);border-radius:999px;padding:9px 16px;font:700 13px/1 'Instrument Sans',sans-serif;
+  cursor:pointer;box-shadow:var(--shadow)}
+.fbbtn:hover{border-color:var(--ink3)}
+.fbpanel{position:fixed;right:16px;bottom:16px;z-index:41;width:min(360px,calc(100vw - 32px));
+  background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.fbhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.fbhead b{font:700 14px/1.3 'Bricolage Grotesque',sans-serif}
+.fbhead button{background:none;border:0;color:var(--ink2);font-size:20px;line-height:1;cursor:pointer}
+.fbpanel textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:8px;font:400 13px/1.45 'Instrument Sans',sans-serif;resize:vertical}
+.fbmeta{margin:8px 0;color:var(--ink3);font-size:11.5px;line-height:1.45}
+.fbok{color:var(--up);font-size:12.5px;margin:4px 0}
+.fbpanel .btn{width:100%;margin-top:4px}
+.page{display:none}.page.on{display:block;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.h1{font:800 34px/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em;margin:26px 0 6px}
+.lead{color:var(--ink2);max-width:70ch;margin:0 0 18px;font-size:15px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+.grid2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.btn{height:42px;padding:0 16px;border-radius:12px;border:0;font-weight:700;background:var(--bg3);box-shadow:var(--shadow)}
+.btn.pri{background:var(--up);color:#032822}
+.btn.warn{background:var(--model2);color:var(--model)}
+.btn.neg{background:transparent;color:var(--down);box-shadow:inset 0 0 0 1px var(--down2)}
+.canv{position:relative;width:100%;border-radius:14px;overflow:hidden;background:var(--bg3)}
+.canv canvas{display:block;width:100%;height:100%}
+input[type=range]{width:100%;accent-color:var(--model)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;font-size:13px;margin-top:12px}
+.kv span:nth-child(odd){color:var(--ink2)}
+.kv span:nth-child(even){text-align:right;font-weight:600}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--bg3);color:var(--ink2)}
+.rowbtn{width:100%;display:grid;align-items:center;text-align:left;border:0;background:transparent;padding:10px 8px;border-radius:10px}
+.rowbtn:hover,.rowbtn[aria-pressed="true"]{background:var(--bg3)}
+
+/* dashboard */
+.dash.on{display:grid}
+.dash{grid-template-columns:318px minmax(0,1fr) 336px;gap:14px;height:calc(100vh - 64px - 20px);min-height:640px;padding-top:14px}
+.dash .stamp{display:none}
+.dash .col{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
+.dash .panel{padding:14px 16px}
+.dash .panel h2{font-size:15px;margin:0}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dash .hero{flex:1;min-height:0;height:auto}
+.watch{flex:1;min-height:0;display:flex;flex-direction:column}
+.funnel2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0 8px;padding:8px;border-radius:12px;background:var(--bg3)}
+.funnel2 div{display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+.funnel2 b{font:700 16px/1.1 'Bricolage Grotesque',sans-serif}
+.funnel2 span{font-size:11px;color:var(--ink2)}
+.funnel2 div+div::before{content:"›";position:absolute;left:-5px;top:4px;color:var(--ink3)}
+.wl{position:relative;flex:1;min-height:0;overflow:hidden}
+.wl canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.wrowb{position:relative;width:100%;display:grid;grid-template-columns:22px 92px minmax(0,1fr) 42px;align-items:center;gap:8px;height:66px;padding:0 8px;margin:0 0 4px;border:0;border-radius:12px;background:transparent;text-align:left;transition:background .2s}
+.wrowb:hover{background:var(--bg3)}
+.wrowb[aria-pressed="true"]{background:var(--bg3);box-shadow:inset 0 0 0 1.5px var(--model)}
+.wrowb .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wrowb .nm b{font-weight:700;font-size:14px}
+.wrowb .nm span{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrowb .fanslot{height:52px}
+.wrowb .pv{font:800 18px/1 'Bricolage Grotesque',sans-serif;text-align:right}
+.wrowb .pv small{display:block;font:500 10.5px/1.3 'Instrument Sans',sans-serif;color:var(--ink2);margin-top:3px}
+.agents{flex:none}
+.arow{display:grid;grid-template-columns:12px 74px minmax(0,1fr) auto;align-items:center;gap:8px;height:33px;border-top:1px solid var(--line);font-size:12.5px}
+.arow:first-of-type{border-top:0}
+.arow .pulse{width:8px;height:8px;border-radius:50%;transition:box-shadow .3s,transform .3s}
+.arow .pulse.hot{transform:scale(1.35)}
+.arow b{font-weight:700}
+.arow .say{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow .rate{text-align:right;color:var(--ink3);font-size:11.5px;white-space:nowrap}
+.why{flex:none}
+.eq{display:flex;align-items:center;flex-wrap:wrap;gap:6px 6px;margin-top:10px;font-size:13px}
+.eq .term{display:inline-flex;align-items:baseline;gap:5px;height:27px;padding:0 9px;font-size:12.5px;border-radius:999px;background:var(--bg3);align-items:center}
+.eq .term b{font-weight:700}
+.eq .op{color:var(--ink3);font-weight:600}
+.eq .res{font:800 22px/1 'Bricolage Grotesque',sans-serif;margin-left:4px}
+.pbar{position:relative;height:10px;border-radius:5px;background:var(--line);margin:12px 0 4px;overflow:hidden}
+.pbar i{position:absolute;top:0;bottom:0;transition:left .5s,width .5s}
+.pbar .gt{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--model)}
+.whyfoot{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.whyfoot .verdict{margin:0 0 0 auto;padding:7px 12px;font-size:13px}
+.dash .bank .v{font-size:36px;margin-top:6px}
+.dash .lane{padding:8px 0}
+.dash .track2{margin:4px 10px 0}
+.feedbox{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.feedbox .feed{overflow:hidden;margin-top:6px}
+.feedbox .feed li{grid-template-columns:52px minmax(0,1fr);font-size:12.5px;padding:7px 0}
+@media (max-width:1380px){.dash{grid-template-columns:286px minmax(0,1fr) 300px;gap:12px}.wrowb{grid-template-columns:22px 82px minmax(0,1fr) 40px}}
+@media (max-height:860px){.dash .panel{padding:11px 14px}.wrowb{height:56px;margin-bottom:2px}.wrowb .fanslot{height:44px}.arow{height:28px}.dash .bank .v{font-size:28px;margin-top:4px}.funnel2{margin:8px 0 6px;padding:6px}.dash .lane{padding:5px 0}.bank .row{margin-top:5px}.whyfoot{margin-top:8px}.pbar{margin:9px 0 2px}.eq{margin-top:8px}.chk{height:25px}.feedbox .feed li{padding:5px 0}.tokhead .sym{font-size:26px}.chance .big{font-size:54px}}
+@media (max-width:1180px){.dash{grid-template-columns:1fr 1fr;height:auto;min-height:0}.dash .col.center{grid-column:1/-1;order:-1}.dash .hero{height:520px;flex:none}.watch{min-height:520px}}
+@media (max-width:720px){.dash{grid-template-columns:1fr}.dash .col.center .hero{height:auto}.watch{min-height:0}.wl{height:auto}}
+@media (max-width:1100px){.grid3{grid-template-columns:1fr 1fr}.grid3>:first-child{grid-column:1/-1}.grid2,.grid2e{grid-template-columns:1fr}}
+@media (max-width:720px){.app{padding:0 14px 30px}.top{gap:10px;overflow-x:auto}.brand b{display:none}.nav a{padding:8px 9px}.pill.hide-s{display:none}.grid3{grid-template-columns:1fr}.fnote{margin-left:0}
+.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.tab{flex:none}
+.hero{height:auto;display:flex;flex-direction:column;padding:18px 0 14px}.hero .ov{position:static;padding:0 18px}.hero canvas{position:relative;height:320px;order:3;margin:10px 0 6px}
+.tokhead{order:1}.chance{order:2;text-align:left;margin-top:14px}.chance .cap,.split{margin-left:0}.chance .big{font-size:52px}.legend{order:4;gap:10px}.stamp{order:5;text-align:left;margin-top:8px}}
+/* outbound explorer links (task D item 9): identical to plain text at rest */
+.lk{color:inherit;text-decoration:none}
+.lk:hover,.lk:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.lks{display:inline-flex;gap:8px;align-items:baseline}
+/* watchlist scrolling (task M §4): the list scrolls, with 8 rows visible. The rows
+   scroll inside #wlRows; .wl keeps the mini-fan canvas pinned over the visible box,
+   so the fans stay with their rows without the canvas scrolling away. --wlrow is set
+   from the measured panel height by src/ui/live.js fitWatchlistRows(); the 66px
+   fallback is the design's own row height. Palette, font and copy are untouched. */
+#wlRows{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+#wlRows::-webkit-scrollbar{width:6px}
+#wlRows::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
+#wlRows::-webkit-scrollbar-track{background:transparent}
+.wl .wrowb{height:var(--wlrow,66px)}
+.wl .wrowb .fanslot{height:calc(var(--wlrow,66px) - 14px)}
+/* task M §5: the engine's "outside training range" flag, in the row's own 42px
+   column. Two tight lines so the label still fits the shortest row (44px at
+   1280x800). The full sentence is on the hero, the token page and the tooltip. */
+.wrowb .pv small.oor{color:var(--wait);margin-top:1px;line-height:1.1}
+/* task L group F: two live tokens can carry the same symbol (REN and REN!, and NOSH
+   twice, were all listed on 2026-09-23), so a symbol alone does not identify a token.
+   Every place a symbol is printed carries the token address beside it. `.tkid` is the
+   address; `.tksy` is the symbol, and it exists only so a narrow name column truncates
+   the SYMBOL rather than the address.
+   OWNER RULING 3.1 §4.1: that address used to be four characters from the MIDDLE of it,
+   printed after a middle dot — "ROLLCALL·a474". It is now the short address, 0x1234…abcd,
+   which is the same width on screen and is something a reader can paste and compare. The
+   gap replaces the dot, so a space is needed where the dot used to do that work. */
+.tkid{font-weight:600;font-size:.74em;color:var(--ink3);letter-spacing:.02em;
+  font-feature-settings:"tnum" 1;margin-left:.45em;white-space:nowrap}
+.wrowb .nm b{display:flex;align-items:baseline;min-width:0}
+.wrowb .nm b .tksy{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wrowb .nm b .tkid{flex:none}
+.tab .tkid,.tokhead .sym .tkid{font-size:.62em}
+/* task L group C: the trader is in observe-only and the page did not say so. One line
+   above the page's own content, using the palette's existing "waiting" colour. It is
+   rendered only when the backend actually says the mode is observe_only. */
+.obanner{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 14px;border-radius:12px;
+  background:var(--model2);color:var(--model);font-weight:600;font-size:13.5px}
+.obanner i{width:8px;height:8px;border-radius:50%;background:var(--wait);flex:none}
+.obanner span{font-weight:500;color:var(--ink2)}
+#obLive:empty,#obTrader:empty{display:none}
+/* task R §1-§4: the Token page's control row. Same palette, same radii, same shadow and
+   the same type scale as the design's .tab and .btn — no new colours, no new fonts. The
+   mockup is untouched (OWNER_RULES 8.5); this is behaviour the design has no control for. */
+.tokbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.tokbar .segs{display:flex;gap:6px}
+.seg1{height:34px;padding:0 13px;border-radius:10px;border:0;background:var(--bg2);
+  box-shadow:var(--shadow);font-weight:600;font-size:13px;color:var(--ink2)}
+.seg1[aria-selected="true"]{color:var(--ink);box-shadow:var(--shadow),0 0 0 2px var(--model)}
+.tsearch{position:relative;flex:1 1 220px;min-width:190px;max-width:420px;margin-left:auto}
+.tsearch input{width:100%;height:34px;padding:0 12px;border-radius:10px;border:0;background:var(--bg2);
+  box-shadow:var(--shadow);font:inherit;font-size:13px;color:var(--ink)}
+.tsearch input::placeholder{color:var(--ink3)}
+.tsug{position:absolute;z-index:40;top:38px;left:0;right:0;background:var(--bg2);border-radius:12px;
+  box-shadow:var(--shadow);overflow:hidden auto;max-height:290px}
+.tsug:empty{display:none}
+.tsug a,.tsug .msg{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 12px;font-size:13px;color:inherit;text-decoration:none}
+.tsug a:hover,.tsug a:focus-visible{background:var(--bg3);outline:0}
+.tsug .msg{color:var(--ink3);display:block;line-height:1.45}
+.tsug .muted{font-size:12px}
+/* The Token page's chips are links to the deep link (task R §4, #/token/0x…). Same boxes.
+   The WATCHLIST ROW is NOT a link and must never become one again: OWNER_RULES 2.8 — a click on
+   a row only FOCUSES that token in the Live hero, exactly as the mockup's <button class="wrowb">
+   does. Navigation happens through the hero's "Open the token page" link alone, so there is no
+   a.wrowb rule here to make one look right. */
+a.tab{text-decoration:none;color:inherit}
+a.tab[aria-current="true"]{box-shadow:var(--shadow),0 0 0 2px var(--model)}
+/* task R §8: the pinned token has left the list and the page says so, quietly. */
+.notwl{color:var(--wait);font-weight:700}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* PG-6 Launchpads (OWNER_RULES 1.30). Addresses print in FULL, so the table scrolls sideways
+   rather than truncating anything. */
+#p-launchpads .lp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+#p-launchpads .lp-bar input,#p-launchpads .lp-bar select{background:var(--bg2,#14161a);color:inherit;border:1px solid var(--line,#2a2e35);border-radius:6px;padding:4px 7px;font:inherit}
+#p-launchpads .lp-bar button,#p-launchpads .lp-owner button{background:var(--bg2,#14161a);color:inherit;border:1px solid var(--line,#2a2e35);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
+#p-launchpads .lp-bar button:hover,#p-launchpads .lp-owner button:hover{border-color:var(--ink3,#6b7280)}
+#p-launchpads{overflow-x:auto}
+table.lp{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 18px}
+table.lp th,table.lp td{border-bottom:1px solid var(--line,#2a2e35);padding:4px 8px;text-align:left;white-space:nowrap;vertical-align:top}
+table.lp th{cursor:pointer;user-select:none;position:sticky;top:0;background:var(--bg,#0d0f12)}
+table.lp th.on{color:var(--model,#7aa2f7)}
+table.lp td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.lp tbody tr:hover{background:var(--bg2,#14161a)}
+table.lp tr.sub td{border-bottom:1px solid var(--line,#2a2e35);white-space:normal}
+table.lp .mono,#p-launchpads .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#p-launchpads .warn{color:var(--down,#f7768e)}
+#p-launchpads .lp-detail{border-top:2px solid var(--line,#2a2e35);padding-top:12px;margin-top:8px}
+#p-launchpads .lp-detail table.lp td{white-space:normal}
+#p-launchpads .lp-owner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#p-paper{overflow-x:auto}
+.paper-banner{border:1px solid #a9630d;background:#2a1c08;border-radius:8px;padding:12px 14px;margin:10px 0 16px}
+.paper-banner b{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:#ffb44d;margin-bottom:6px}
+.paper-banner p{margin:0;color:var(--ink2)}
+#p-paper .warn{color:#ffb44d}
+#p-paper .unk{color:var(--ink2);font-style:italic}
+#p-scams{overflow-x:auto}
+#p-scams .lp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+#p-scams .lp-bar input,#p-scams .lp-bar select{background:var(--bg2,#14161a);color:inherit;border:1px solid var(--line,#2a2e35);border-radius:6px;padding:4px 7px;font:inherit}
+#p-scams .lp-bar button,#p-scams .lp-owner button{background:var(--bg2,#14161a);color:inherit;border:1px solid var(--line,#2a2e35);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
+#p-scams .lp-bar button:hover,#p-scams .lp-owner button:hover{border-color:var(--ink3,#6b7280)}
+#p-scams .lp-bar button[aria-current=true]{color:var(--model,#7aa2f7);border-color:var(--model,#7aa2f7)}
+#p-scams .lp-owner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#p-scams .warn{color:var(--down,#f7768e)}
+#p-scams .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+table.sc-tbl{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 18px}
+table.sc-tbl th,table.sc-tbl td{border-bottom:1px solid var(--line,#2a2e35);padding:4px 8px;text-align:left;white-space:nowrap;vertical-align:top}
+table.sc-tbl th{position:sticky;top:0;background:var(--bg,#0d0f12)}
+table.sc-tbl tbody tr[data-openrow]{cursor:pointer}
+table.sc-tbl tbody tr[data-openrow]:hover{background:var(--bg2,#14161a)}
+table.sc-tbl tr.on{background:var(--bg2,#14161a)}
+table.sc-tbl tr.sc-detail td{white-space:normal;background:var(--bg2,#14161a)}
+#p-scams .sc-ev{border-top:1px solid var(--line,#2a2e35);margin-top:10px;padding-top:8px}
+#p-scams .sc-ev h4{margin:0 0 4px;font-size:13px}
+/* ruling 3.0.14 item 2: the fact lines the danger-alert bot sent, in its own words */
+#p-scams .sc-lines{margin:6px 0 0;padding-left:18px;color:var(--ink2,#9aa4b2);font-size:12.5px;line-height:1.6}
+#p-scams .sc-lines li{margin:1px 0}
+/* ===== owner ruling 3.1 §3 — the Live rows, and §3.3's two animations ===================== */
+#wlRows .wrowb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.5fr) minmax(0,.8fr);
+  gap:10px;align-items:center;padding:8px 10px;margin-bottom:4px;border-radius:10px;
+  background:var(--bg2,#14161a);border:1px solid var(--line,#2a2e35);text-decoration:none;color:inherit;
+  transition:background .25s,border-color .25s,box-shadow .25s}
+#wlRows .wrowb:hover{border-color:var(--ink3,#6b7280)}
+#wlRows .wrowb>div{min-width:0}
+#wlRows .wname{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#wlRows .wmid{font-size:12px;line-height:1.45}
+#wlRows .wright{text-align:right;font-size:12px;line-height:1.45}
+#wlRows .wcap{font-weight:600}
+#wlRows .chip{display:inline-block;font-weight:600}
+#wlRows .wsafe,#wlRows .wbot,#wlRows .wsell{margin-top:1px}
+/* a token that has just arrived flashes once; a row whose checks have just resolved pulses once */
+@keyframes aptsJustIn{from{background:color-mix(in srgb,var(--up) 22%,var(--bg2,#14161a));
+  box-shadow:0 0 0 1px var(--up)}to{background:var(--bg2,#14161a);box-shadow:none}}
+@keyframes aptsMoved{from{background:color-mix(in srgb,var(--model,#7aa2f7) 20%,var(--bg2,#14161a))}
+  to{background:var(--bg2,#14161a)}}
+#wlRows .wrowb.justin{animation:aptsJustIn 1.1s ease-out 1}
+#wlRows .wrowb.moved{animation:aptsMoved .9s ease-out 1}
+@media (prefers-reduced-motion:reduce){#wlRows .wrowb.justin,#wlRows .wrowb.moved{animation:none}}
+/* Live's own buyer-rings canvas, behind the hero overlays */
+#p-live #crowdLive{position:absolute;inset:0;width:100%;height:100%}
+#p-live #livedetail .sc-kv th{width:42%;text-align:left;font-weight:600;color:var(--ink2,#9aa4b2);
+  padding:4px 8px 4px 0;vertical-align:top;font-size:12px}
+#p-live #livedetail .sc-kv td{padding:4px 0;font-size:12.5px;vertical-align:top}
+@media (max-width:560px){
+  #wlRows .wrowb{grid-template-columns:1fr;gap:4px}
+  #wlRows .wright{text-align:left}
+}
+table.sc-kv{border-collapse:collapse;font-size:12px;margin:4px 0}
+table.sc-kv td{padding:2px 10px 2px 0;vertical-align:top;white-space:normal}
+#p-wallets{overflow-x:auto}
+#p-wallets .lp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+#p-wallets .lp-bar input{background:var(--bg2,#14161a);color:inherit;border:1px solid var(--line,#2a2e35);border-radius:6px;padding:4px 7px;font:inherit}
+#p-wallets .lp-bar button,#p-wallets .lp-owner button{background:var(--bg2,#14161a);color:inherit;border:1px solid var(--line,#2a2e35);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
+#p-wallets .lp-bar button:hover,#p-wallets .lp-owner button:hover{border-color:var(--ink3,#6b7280)}
+#p-wallets .lp-bar button[aria-current=true]{color:var(--model,#7aa2f7);border-color:var(--model,#7aa2f7)}
+#p-wallets .lp-owner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#p-wallets .lp-owner input{background:var(--bg2,#14161a);color:inherit;border:1px solid var(--line,#2a2e35);border-radius:6px;padding:4px 7px;font:inherit}
+#p-wallets .warn{color:var(--down,#f7768e)}
+#p-wallets .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#p-wallets table.sc-tbl th{cursor:pointer;user-select:none}
+#p-wallets table.sc-tbl th.on{color:var(--model,#7aa2f7)}
+#p-wallets .sc-ev{border-top:1px solid var(--line,#2a2e35);margin-top:10px;padding-top:8px}
+#p-wallets .sc-ev h3,#p-wallets .sc-ev h4{margin:0 0 4px}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <a class="brand" href="#/live" aria-label="APTS home">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="var(--up)"/><stop offset="1" stop-color="var(--model)"/></linearGradient></defs><path d="M3 16c4-7 12-9 18-4l7-4v16l-7-4c-6 5-14 3-18-4z" fill="none" stroke="url(#bg1)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="10" cy="15" r="1.4" fill="var(--up)"/><path d="M14 11c1.5 3 1.5 7 0 10" fill="none" stroke="var(--up)" stroke-width="1.4" opacity=".6"/></svg>
+    <b>APTS</b>
+  </a>
+  <nav class="nav" aria-label="Pages">
+    <a href="#/live" data-page="live">Live</a>
+    <a href="#/token" data-page="token">Token check</a>
+    <a href="#/scams" data-page="scams">Scams</a>
+    <a href="#/wallets" data-page="wallets">Wallets</a>
+    <a href="#/paper" data-page="paper">Strategy lab</a>
+    <a href="#/accuracy" data-page="accuracy">Accuracy</a>
+    <a href="#/launchpads" data-page="launchpads">Launchpads</a>
+    <a href="#/howitworks" data-page="howitworks">How it works</a>
+  </nav>
+  <div class="grow"></div>
+  <span class="pill nodeco" data-tip="Robinhood Chain, read live|Your own node on chain 4663, indexed at the tip. New blocks land about every 100 ms, so this number runs fast.|From your own node, which reports the last block it finished reading."><span class="dot"></span><strong>Robinhood Chain</strong><span id="blk">connecting…</span></span>
+  <button class="theme" id="themeBtn" aria-label="Switch to light theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="themeIcon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+
+<div class="rbanner" role="note">Research tool, not financial advice. Paper research, plus a small live test.</div>
+
+<main>
+<!-- LIVE -->
+<!-- OWNER RULING 3.1 §3 — LIVE, REBUILT ON THE NEW SYSTEM.
+     Removed with the old forecaster: the Agents panel (Scout, Crew, Wallets, Flow, Simulation,
+     Trader), the paper bankroll, the "Accuracy v2.2" mini, the Edge and Vetoed lines, the crew
+     lists, the AUC text and every message from the old fate system. What a row carries now is
+     §3.2's list, and it comes from /api/livefeed in one request. -->
+<section class="page dash" id="p-live" aria-label="Live dashboard">
+  <div class="col">
+    <div class="panel watch">
+      <div class="phead"><h2>New tokens</h2><span class="sub" id="wlCount"></span></div>
+      <div class="wl" id="wl"><canvas id="minis" aria-hidden="true"></canvas><div id="wlRows"></div></div>
+    </div>
+  </div>
+  <div class="col center">
+    <!-- task L group C: the trading mode, when the backend says it is not trading. Empty
+         otherwise, and #obLive:empty collapses so the hero keeps the design's height. -->
+    <div id="obLive"></div>
+    <div class="hero" id="hero">
+      <canvas id="shoal" aria-label="Price history for the selected token"></canvas>
+      <canvas id="crowdLive" aria-label="Who has bought this token, as rings"></canvas>
+      <div class="ov tokhead" id="tokhead"></div>
+      <div class="ov chance" id="chance"></div>
+      <div class="ov legend" id="herolegend">
+        <span data-tip="Real price|The token price from every swap in the last two minutes. Each ring is one real trade landing: teal rings are buys, coral rings are sells, and bigger rings mean more dollars.|Every swap on this token, as it lands on the chain." class="nodeco"><i class="sw" style="background:var(--ink)"></i>Real price and trades</span>
+        <span class="nodeco" id="shoalWhat" data-tip="past tokens like this one|Not a simulation. Each thin line is one REAL past token: the most similar past pre-gate launches, measured on the same four features the model scores with, and their actual five-minute price paths rebuilt from their own swaps. A line stops the moment that token touched +50% or −50%. How many of each colour are drawn is what makes the picture agree with the percentage above it.|The real five-minute price path of each of those past tokens.">past tokens like this one:</span>
+        <span data-tip="Reached +50% first|Past tokens that rose 50% before falling 50%. The path ends, with a dot, the moment it touches the line.|Counted from what each of those past tokens actually did." class="nodeco"><i class="sw" style="background:var(--up)"></i>+50% first</span>
+        <span class="nodeco" data-tip="Neither|Past tokens that touched neither line within five minutes.|Counted from what each of those past tokens actually did."><i class="sw" style="background:var(--wait)"></i>neither</span>
+        <span class="nodeco" data-tip="Fell to −50% first|Past tokens that fell 50% before reaching 50%.|Counted from what each of those past tokens actually did."><i class="sw" style="background:var(--down)"></i>−50% first</span>
+      </div>
+      <div class="ov stamp" id="stamp"></div>
+    </div>
+    <div class="panel why" id="why"></div>
+  </div>
+  <div class="col">
+    <div class="panel" id="livedetail"></div>
+    <div class="panel feedbox" id="feedp"></div>
+  </div>
+</section>
+
+<!-- TOKEN -->
+<section class="page" id="p-token" aria-label="Token">
+  <div id="tokTitle"></div>
+  <!-- task R §1/§2/§3: the one list (max 10, same ordering as the Live watchlist), a
+       "Recent" tab, and a search that takes a symbol or a pasted 0x address. -->
+  <div class="tokbar">
+    <div class="segs" id="tokTabs" role="tablist" aria-label="Which tokens"></div>
+    <div class="tsearch">
+      <input id="tokQ" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go"
+             placeholder="Symbol, or paste a 0x address" aria-label="Find a token">
+      <div class="tsug" id="tokSug" role="listbox"></div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs2" role="toolbar" aria-label="Switch token"></div>
+  <div class="grid2">
+    <div class="panel">
+      <h2>Who is in</h2>
+      <p class="sub">Every real buyer of this token, grouped by what we know about them. Nothing here is expected or simulated — each ring is a wallet that actually bought.</p>
+      <div class="canv" style="height:430px;margin-top:14px"><canvas id="crowd"></canvas></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+        <button class="btn" id="replayBtn" style="height:36px;white-space:nowrap">Replay from launch</button>
+        <input type="range" id="scrub" min="0" max="1000" value="1000" aria-label="Replay position">
+        <span id="scrubLbl" class="muted" style="white-space:nowrap;font-size:13px;min-width:120px;text-align:right">Live</span>
+      </div>
+    </div>
+    <div class="panel" id="reason"></div>
+  </div>
+  <div class="grid2e" style="margin-top:18px">
+    <div class="panel" id="oddsPanel"><p class="muted">reading the history…</p></div>
+    <div class="panel" id="ttape"></div>
+  </div>
+</section>
+
+<!-- TRADER -->
+<section class="page" id="p-trader" aria-label="Trader">
+  <h1 class="h1">Trader</h1>
+  <p class="lead">Funnel A's paper bankroll, plus a small live overlay trading the same picks. Fills are modeled from real swaps: they land a few blocks late, pay the curve fee, and move the price themselves.</p>
+  <!-- task L group C -->
+  <div id="obTrader"></div>
+  <div class="grid2">
+    <div class="panel"><h2 id="bankHead">Bankroll</h2><p class="sub">Solid line is Funnel A, the paper book. Dashed line is live trading, indexed to the same $40 stake so the two are comparable.</p><div class="canv" style="height:280px;margin-top:14px"><canvas id="equity"></canvas></div></div>
+    <div class="panel" id="tradeStats"></div>
+  </div>
+  <div class="panel" id="lanes2" style="margin-top:18px"></div>
+  <div class="panel" style="margin-top:18px"><h2>Every order, with its fill</h2><p class="sub">Quote is Funnel A's price at decision. Fill is where the live buy actually landed after the blocks in between.</p><div style="overflow-x:auto;margin-top:10px"><table id="log"></table></div></div>
+</section>
+
+<!-- ACCURACY -->
+<section class="page" id="p-accuracy" aria-label="Accuracy">
+  <!-- RULING 3.0 SECTION 3: the old sections are gone. "Does 70% mean 70%?" graded the retired
+       forecaster; "Is it getting better?", the "Live race" of three rulebooks and the proposal panel
+       were all about approving rule versions for that model. None of it describes anything the site
+       publishes now. What is graded is the historical odds, and the page is built by
+       src/ui/accuracy.js from /api/accuracy2. -->
+</section>
+
+<!-- CREWS -->
+<section class="page" id="p-crews" aria-label="Crews">
+  <h1 class="h1">Crews</h1>
+  <p class="lead">Wallets that keep buying the same launches within seconds of each other. Some carry information; one buys almost everything and carries none. Each crew is scored by how its past launches ended.</p>
+  <div class="grid2">
+    <div class="panel" id="crewList"></div>
+    <div class="panel" id="walletCard"></div>
+  </div>
+</section>
+
+<section class="page" id="p-launchpads" aria-label="Launchpads">
+  <h2>Launchpads</h2>
+  <p class="muted">Every launchpad that has produced more than 100 tokens, and every one we have
+  looked at by hand. Each is checked once a day and carries the result of its latest check.</p>
+  <div id="lp-root"></div>
+</section>
+
+<section class="page" id="p-scams" aria-label="Scams">
+  <!-- RULING 3.0 SECTION 4: built by src/ui/scams2.js from /api/scams2 and /api/scamcheck. The
+       search box is first, because the question a reader arrives with is about one token. -->
+</section>
+
+<section class="page" id="p-paper" aria-label="Candidate rule under live paper evaluation"></section>
+<section class="page" id="p-howitworks" aria-label="How it works"></section>
+<section class="page" id="p-owner" aria-label="Owner controls"></section>
+<section class="page" id="p-wallets" aria-label="Wallets">
+  <!-- RULING 3.0 SECTION 5: built by src/ui/wallets2.js from /api/wallets2. Ranked on profit from
+       tokens the wallet did NOT launch; its own launches are shown beside the figure, not hidden. -->
+</section>
+</main>
+</div>
+<!-- RULING 3.0 SECTION 7.1: one feedback element beside the pages, never inside one. A button
+     that lived in a page would be replaced on every render tick, mid-sentence. -->
+<div id="fbHost"></div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+.env
+node_modules
+dist
+*.log
+
+# Large working data — never in git. Mongodumps, headless-Chrome shots,
+# and the per-task analysis intermediates (replay outputs, OOF jsonl, binary records).
+backups/
+audit-shots/
+analysis/**/data/
+phase4/data-6.0/
+analysis/**/shots/
+*.jsonl
+*.bin
+*.png
+*.patch
+
+# RULING 4.9 — a rollback copy of .env carries the bot tokens. It must never be committed.
+# The copy stays on disk (the runbook references it); git must not see it.
+apts.env.before
+docs/rollback/**/*.env.before
+
+.env
+.env.*
+!.env.example
+node_modules/
+target/
+.next/
+dist/
+*.log
+*.sqlite*
+*.pem
+*.key
+*.dump

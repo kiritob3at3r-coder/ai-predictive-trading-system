@@ -1,0 +1,20 @@
+[
+  {
+    "_id": "crew_fixture_live01",
+    "members": ["0x1111111111111111111111111111111111111111", "0x2222222222222222222222222222222222222222", "0x3333333333333333333333333333333333333333"],
+    "funders": ["0x9999999999999999999999999999999999999999"],
+    "launches_seen": 412, "launches_24h": 38, "presence_share_24h": 0.06,
+    "background": false,
+    "outcomes": { "target_first": 0.47, "stop_first": 0.21, "timeout": 0.32, "n": 412 },
+    "median_exit_multiple": 1.62, "first_seen_block": 69000000, "last_seen_block": 69900000, "updated_ts": 1790000000
+  },
+  {
+    "_id": "crew_fixture_bg01",
+    "members": ["0x4444444444444444444444444444444444444444", "0x5555555555555555555555555555555555555555"],
+    "funders": ["0x8888888888888888888888888888888888888888"],
+    "launches_seen": 1873, "launches_24h": 612, "presence_share_24h": 0.94,
+    "background": true,
+    "outcomes": { "target_first": 0.31, "stop_first": 0.52, "timeout": 0.17, "n": 1873 },
+    "median_exit_multiple": 0.94, "first_seen_block": 58400000, "last_seen_block": 69900000, "updated_ts": 1790000000
+  }
+]

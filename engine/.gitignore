@@ -1,0 +1,13 @@
+node_modules
+logs
+*.log
+
+# Task P: the real-history Shoal library. 7 MB, rebuilt in ~2.5 min by
+# `node /home/apts/analysis/build-history-paths.mjs`. Too large to version; the JSON
+# sidecar beside it IS versioned so the shipped artifact can be identified.
+model/history-paths-v1.bin
+
+# Task AH §11: the per-wallet prior record. 55 MB, rebuilt in ~50 s by
+# `node /home/apts/engine/tools/build-wallet-prior.mjs`. Too large to version; the JSON
+# sidecar beside it IS versioned so the shipped artifact can be identified.
+model/wallet-prior-v1.bin

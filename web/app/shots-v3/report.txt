@@ -1,0 +1,10 @@
+ruling 3.0 browser check - 3 pages x 2 viewports
+base http://127.0.0.1:4173
+
+PROBLEMS: none
+
+NOTES (4):
+  token [desktop]: 3.4 s to settle (the 3 s in 7.2 is about first content, which paints earlier)
+  live [desktop]: 4.5 s to settle (the 3 s in 7.2 is about first content, which paints earlier)
+  token [mobile]: 3.3 s to settle (the 3 s in 7.2 is about first content, which paints earlier)
+  live [mobile]: 4.5 s to settle (the 3 s in 7.2 is about first content, which paints earlier)

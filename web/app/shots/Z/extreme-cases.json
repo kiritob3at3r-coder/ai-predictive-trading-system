@@ -1,0 +1,44 @@
+{
+ "offTop": {
+  "kind": "dump",
+  "sym": "BROG",
+  "token": "0x18e4de5214e7878f6e70acba04a7bcdb99eda48d",
+  "lo": 0.9894786192251608,
+  "hi": 2.3156790936217675,
+  "n": 14,
+  "before": null,
+  "after": {
+   "token": "0x18e4de5214e7878f6e70acba04a7bcdb99eda48d",
+   "sym": "BROG",
+   "L": 64,
+   "R": 30,
+   "xNow": 248.79999999999998,
+   "xEnd": 680,
+   "top": 169.3359375,
+   "bot": 484.453125,
+   "W": 710,
+   "H": 564.453125,
+   "ref": 8819.799348936065,
+   "mNow": 8819.799348936065,
+   "dom": {
+    "lo": 0.42403510860684174,
+    "hi": 2.59356058485638
+   },
+   "seenLo": 0.9894786192251608,
+   "seenHi": 2.3156790936217675,
+   "nTrades": 60,
+   "newestDropAge": 16.822999954223633,
+   "yOfSeenLo": 337.0082770188675,
+   "yOfSeenHi": 189.05564726854487,
+   "nHist": 10,
+   "nPathLines": 0,
+   "withheld": true,
+   "priceLineDrawn": 1,
+   "rings": 0,
+   "ringR": [],
+   "ringUsd": [],
+   "pTarget": null,
+   "mix": null
+  }
+ }
+}

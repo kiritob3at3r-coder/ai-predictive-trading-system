@@ -1,0 +1,72 @@
+{
+  "_comment": "Task E flips engine.mode and outcome.mode from 'mock' to 'real'. Nothing else needs to change.",
+  "engine": {
+    "mode": "real",
+    "mockUrl": "ws://127.0.0.1:7811",
+    "realUrl": "ws://127.0.0.1:7811",
+    "reconnectMs": 2000
+  },
+  "outcome": {
+    "mode": "real",
+    "mockUrl": "http://127.0.0.1:7920",
+    "realUrl": "http://127.0.0.1:7820",
+    "path": "/outcome",
+    "timeoutMs": 4000,
+    "_comment": "realUrl is task B apts-derived (tasks/B-indexer-derived.md B1), live on 7820. The mock serves the identical wire format on 7920 so it never squats on B port."
+  },
+  "http": {
+    "host": "127.0.0.1",
+    "port": 7812
+  },
+  "mock": {
+    "enginePort": 7811,
+    "outcomePort": 7920,
+    "seed": 20260922
+  },
+  "fill": {
+    "minBlocks": 3,
+    "maxBlocks": 6,
+    "defaultFeeBps": 10000,
+    "feeBpsDenominator": 1000000
+  },
+  "_curve_removed": "TASK AW. This key held virtualQuoteUsd 1800 / baseMcapUsd 3200 / source 'config_default' and EVERY paper fill was priced on it. The contracts say M0 = V, and V varies across pools by four orders of magnitude, so no single value here can be right; it overstated our own market impact by 1.97x. V is now READ per contract (src/trader/curveparams.js) and a pool whose V cannot be read is refused, never defaulted (OWNER_RULES 6.1/6.7a/3.30a). Do not reintroduce it.",
+  "grading": {
+    "horizonS": 300,
+    "delayS": 30,
+    "sweepMs": 5000,
+    "accuracyMs": 60000,
+    "servedThrottleS": 30,
+    "servedBatch": 40,
+    "_comment": "servedThrottleS is OWNER_RULES 3.14's cadence — one graded forecast per token per 30 s, minted at serve time (src/grading/servedgrades.js). It is a MEASUREMENT cadence and nothing else: it decides which served moments are recorded for grading, never what is served, never what is traded and never a threshold."
+  },
+  "calibration": {
+    "window": 5000,
+    "minSamples": 500,
+    "refitMs": 3600000,
+    "_comment": "minSamples is the MODELLING threshold and nothing else: how many graded forecasts a calibration map needs before the model counts as calibrated. It is NOT a safety switch and must never be used as one. Whether this system may trade at all is a separate, independent condition \u2014 the APTS_TRADING_ENABLED environment variable, default false (src/config.js, task O). Trading needs BOTH. The 1000000000 that stood here between 2026-09-23 and this change was a deliberate lead HOLD standing in for the missing switch; it is no longer needed now that the switch exists."
+  },
+  "limits": {
+    "restPerMin": 60,
+    "wsPerIp": 5
+  },
+  "persist": {
+    "bankrollSnapshotMs": 60000
+  },
+  "shadow": {
+    "windowS": 60,
+    "_comment": "Rank-matched naive shadow book. windowS is chain-time seconds and does two jobs: how long an unspent entry granted by the live book stays open before it is written off as an honest gap, and how old a forecast may be and still count as a candidate. Bookkeeping only \u2014 it places no live order and cannot affect the live book."
+  },
+  "modelVersion": "v1.0-trader",
+  "state": {
+    "historyS": 300,
+    "tradesPerToken": 60,
+    "forecastPointsPerToken": 60,
+    "includePaths": true,
+    "_comment": "Task L group A. /api/state carries, per LIVE token, the last historyS chain-seconds of trades and forecast points and the latest forecast's paths, so the hero, the minis, the crowd, the trades list and 'How the chance moved' have something to draw on first paint. Both history windows are capped by count as well as by age: one live token can do 480 swaps a minute. `paths` is ~31.5 kB per forecast raw and compresses ~20x (nginx gzips application/json); GET /api/state?paths=0 returns the payload without them, which is how the before/after sizes in status/L-owner-audit.md were measured."
+  },
+  "relay": {
+    "coalesceForecastMs": 2000,
+    "_comment": "Per token, at most one forecast every N ms to the browser, always the latest. 0 disables coalescing (used to measure the before case)."
+  },
+  "forecastDisplay": {}
+}

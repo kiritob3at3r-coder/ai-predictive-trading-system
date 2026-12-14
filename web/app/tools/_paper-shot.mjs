@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer';
+const b = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const p = await b.newPage();
+await p.setViewport({ width: 1280, height: 1400 });
+await p.goto('https://ai.reaktor.fun/#/paper', { waitUntil: 'networkidle2' });
+await new Promise((r) => setTimeout(r, 6000));
+const txt = await p.evaluate(() => (document.querySelector('.page.on') || {}).innerText || '');
+console.log(txt.slice(0, 2000));
+await p.screenshot({ path: 'shots-v3-live/paper-desktop.png', fullPage: true });
+await p.setViewport({ width: 380, height: 900 });
+await new Promise((r) => setTimeout(r, 2500));
+await p.screenshot({ path: 'shots-v3-live/paper-mobile.png' });
+await b.close();

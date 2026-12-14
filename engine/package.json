@@ -1,0 +1,26 @@
+{
+  "name": "apts-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "APTS engine: evidence agents + simulation core. CONTRACT v1.",
+  "main": "src/index.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node test/run-all.js",
+    "test:readonly": "node test/readonly.test.js",
+    "test:contract": "node test/contract-schema.test.js",
+    "test:blockbound": "node test/block-bound.test.js",
+    "test:sim": "node test/sim.test.js",
+    "test:calibration": "node test/calibration.test.js",
+    "test:features": "node test/wallet-features.test.js",
+    "test:funnel": "node test/funnel.test.js",
+    "backtest": "node tools/backtest.js",
+    "demo": "node tools/demo-forecast.js"
+  },
+  "dependencies": {
+    "mongodb": "^6.9.0",
+    "ws": "^8.18.0"
+  }
+}

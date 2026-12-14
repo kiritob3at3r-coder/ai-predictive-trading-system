@@ -1,0 +1,58 @@
+{
+ "version": "history-paths-v1",
+ "built_at": "2026-09-23T06:58:30.089Z",
+ "source": {
+  "outcomes": "rhintel.token_outcomes ref_kind=pregate",
+  "features": "/home/apts/analysis/data/features2.jsonl",
+  "model": "/home/apts/engine/model/v2.json"
+ },
+ "feature_ids": [
+  "deployer_prior_t_rate",
+  "deployer_buy_share",
+  "buy_share_60s",
+  "momentum_ln"
+ ],
+ "n": 112554,
+ "total_points": 877910,
+ "horizon_s": 300,
+ "target_mult": 1.5,
+ "stop_mult": 0.5,
+ "max_points_per_path": 48,
+ "dp_eps": 0.004,
+ "ref_block_lo": 58348031,
+ "ref_block_hi": 69999324,
+ "mix": {
+  "T": 0.3219254757716296,
+  "S": 0.036338113261190186,
+  "O": 0.6417364109671801
+ },
+ "outcome_letter": {
+  "from": "this reconstruction (the same source as the line)",
+  "agreement_with_token_outcomes": 0.9996534996534997,
+  "agree": 112515,
+  "disagree": 39,
+  "confusion": {
+   "S->T": 37,
+   "T->S": 2
+  }
+ },
+ "reduction": {
+  "raw_mean_points": 11.080112657035734,
+  "stored_mean_points": 7.7999004922081845,
+  "err_mean": 0.0009694575291430869,
+  "err_max": 0.1023076949019841
+ },
+ "skipped": {
+  "decimals_unknown": 0,
+  "no_usable_swap": 0
+ },
+ "layout": [
+  "feats:Float32Array(n*4)",
+  "outcome:Uint8Array(n)",
+  "ref_block:Float64Array(n)",
+  "npts:Uint16Array(n)",
+  "poff:Uint32Array(n)",
+  "pts_t:Uint16Array(total) seconds*10",
+  "pts_m:Uint16Array(total) (mult-0.5)*65534"
+ ]
+}

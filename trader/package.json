@@ -1,0 +1,28 @@
+{
+  "name": "apts-trader",
+  "version": "1.0.0",
+  "description": "APTS paper trader, grading, calibration and public API/WS (task C2). Paper only: no keys, no signing, no transactions.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "mock-engine": "node dev/mock-engine.js",
+    "test": "node test/run.js",
+    "test:readonly": "node test/readonly.test.js",
+    "test:paper": "node test/paperonly.test.js",
+    "test:contract": "APTS_TEST_FEE_STANDIN=1 node test/contract.test.js",
+    "test:proposals": "node test/proposals.test.js",
+    "test:observe": "APTS_TEST_FEE_STANDIN=1 node test/observeonly.test.js",
+    "test:shadow": "APTS_TEST_FEE_STANDIN=1 node test/shadow.test.js",
+    "test:chainread": "node test/chainread.test.js",
+    "test:switch": "node test/tradingswitch.test.js",
+    "test:visibility": "node test/forecastvisibility.test.js",
+    "test:publishgraded": "node test/publishgraded.test.js",
+    "test:fees": "APTS_TEST_DYNAMIC_TOKEN=0x7d74daf8ec1dbeb0a3aaae8d0e7b36eb22841e18 APTS_TEST_DYNAMIC_BLOCK=60524293 node test/fees.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "mongodb": "^6.21.0",
+    "ws": "^8.21.3"
+  },
+  "private": true
+}

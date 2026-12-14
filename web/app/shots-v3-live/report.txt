@@ -1,0 +1,8 @@
+ruling 3.0 browser check - 1 pages x 2 viewports
+base https://ai.reaktor.fun
+
+PROBLEMS: none
+
+NOTES (2):
+  wallets [desktop]: first content at 0.13 s
+  wallets [mobile]: first content at 0.04 s

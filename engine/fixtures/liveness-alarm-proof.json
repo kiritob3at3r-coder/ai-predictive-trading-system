@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "rule": "OWNER_RULES 8.16 — a DELIBERATELY WRONG list, used to make the two alarms fire against the REAL box and REAL data. NOT the production list.",
+  "written_by": "task BB, 2026-09-27, for test/liveness-check.test.js and status/BB-range-fate-liveness.md",
+  "notes": [
+    "Every entry here is read through the SAME code path the real check uses: real `pm2 jlist`, real Mongo. Only the LIST is wrong, which is precisely the failure 8.16 describes — a list naming a service nobody started.",
+    "`bb-proof-absent-service` does not exist in pm2, and is not supposed to: it proves the ABSENT alarm on a real pm2 read rather than on a stubbed one.",
+    "`bb-proof-idle-service` points at `ingest_state/rh-enrich-curve-retro`, which is a REAL document holding a REAL stale timestamp (2026-09-11T17:18:18Z, a completed one-off retro-fill). Nothing is faked: a live process name is paired with a genuinely cold signal, which is exactly the 'up but producing nothing' shape.",
+    "`apts-fate` is included UNCHANGED from the production list as the positive control, so a run of this file shows one healthy service beside the two alarms."
+  ],
+  "services": [
+    {
+      "name": "bb-proof-absent-service",
+      "owner": "apts",
+      "pm2_config": "/home/apts/deploy/pm2/does-not-exist.config.cjs",
+      "exec": "/home/apts/engine/tools/does-not-exist.mjs",
+      "why": "PROOF ONLY. A service the list expects and pm2 has never heard of — the `apts-af-launch-watch` shape: absent, therefore silent, therefore invisible to every check that only reads logs.",
+      "expected_interval_s": 600,
+      "produces": {
+        "kind": "mongo_max",
+        "db": "apts",
+        "collection": "bb_proof_collection_that_does_not_exist",
+        "field": "scored_ts",
+        "unit": "ms",
+        "what": "nothing — the population is empty, which is the second half of the same failure"
+      }
+    },
+    {
+      "name": "rh-ingest",
+      "owner": "indexer",
+      "pm2_config": "/home/apts/deploy/pm2/indexer-stages.config.cjs",
+      "exec": "/home/rhInteligenceIndexer/target/release/rh-ingest",
+      "why": "PROOF ONLY — a service that IS online and IS producing, paired here with a genuinely COLD signal so the IDLE alarm fires on a live process rather than a dead one.",
+      "expected_interval_s": 600,
+      "produces": {
+        "kind": "mongo_doc_field",
+        "db": "indexer",
+        "collection": "ingest_state",
+        "doc_id": "rh-enrich-curve-retro",
+        "field": "updated_ts",
+        "unit": "s",
+        "what": "a REAL watermark that really has not moved since 2026-09-11 — the retro-fill it belonged to finished"
+      }
+    },
+    {
+      "name": "apts-fate",
+      "owner": "apts",
+      "pm2_config": "/home/rhInteligenceIndexer/derived/apts/ecosystem.fate.config.cjs",
+      "exec": "/home/rhInteligenceIndexer/derived/apts/bin/fate-live.mjs",
+      "why": "POSITIVE CONTROL — unchanged from the production list. It must come back `producing` in the same run that raises the other two, or the alarms are just noise.",
+      "expected_interval_s": 300,
+      "produces": {
+        "kind": "json_file_field",
+        "path": "/home/rhInteligenceIndexer/derived/apts/state/fate-live.json",
+        "field": "updated_ts",
+        "unit": "s",
+        "what": "the live fate writer's block watermark"
+      }
+    },
+    {
+      "name": "apts-af-launch-watch",
+      "owner": "apts",
+      "pm2_config": "/home/apts/deploy/pm2/af-launch-watch.config.cjs",
+      "exec": "/home/apts/engine/tools/af-watch-launches.mjs",
+      "why": "POSITIVE CONTROL and a structural requirement: `auditList()` fails any list that omits the service 8.16 names, including this one.",
+      "expected_interval_s": 600,
+      "produces": {
+        "kind": "mongo_max",
+        "db": "apts",
+        "collection": "af_launch_scores",
+        "field": "scored_ts",
+        "unit": "ms",
+        "what": "one row per launch scored"
+      }
+    }
+  ],
+  "not_expected": []
+}
